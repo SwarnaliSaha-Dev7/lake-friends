@@ -28,6 +28,17 @@ use Illuminate\Support\Facades\DB;
  */
 class ImportClubMembers extends Command
 {
+    // Old: signature without --test option
+    // protected $signature = 'import:club-members
+    //     {file : Path to the CSV file}
+    //     {--plan= : membership_plan_types.id (1 = Annual, 3 = Lifetime)}
+    //     {--user= : users.id of the admin the import runs as}
+    //     {--start= : Plan start date (Y-m-d). Default: today}
+    //     {--expiry= : Plan expiry date (Y-m-d). Ignored for lifetime plans}
+    //     {--payment-mode=cash : Payment mode saved in payment_histories}
+    //     {--limit=0 : Import only the first N rows (0 = all)}
+    //     {--dry-run : Check the file and show what would be saved, without saving}';
+
     protected $signature = 'import:club-members
         {file : Path to the CSV file}
         {--plan= : membership_plan_types.id (1 = Annual, 3 = Lifetime)}
@@ -36,7 +47,8 @@ class ImportClubMembers extends Command
         {--expiry= : Plan expiry date (Y-m-d). Ignored for lifetime plans}
         {--payment-mode=cash : Payment mode saved in payment_histories}
         {--limit=0 : Import only the first N rows (0 = all)}
-        {--dry-run : Check the file and show what would be saved, without saving}';
+        {--dry-run : Check the file and show what would be saved, without saving}
+        {--test : Insert the rows, then ask at the end: rollback or commit}';
 
     protected $description = 'Bulk import old club members from CSV';
 
@@ -102,6 +114,13 @@ class ImportClubMembers extends Command
             $rows = array_slice($rows, 0, $limit);
         }
         $this->info('Rows to process: ' . count($rows) . ($this->option('dry-run') ? '  [DRY RUN - nothing will be saved]' : ''));
+
+        // ── Test mode: one outer transaction, rolled back at the end ──
+        $testMode = $this->option('test') && !$this->option('dry-run');
+        if ($testMode) {
+            $this->warn('[TEST MODE] Rows will be inserted and then ROLLED BACK at the end.');
+            DB::beginTransaction();
+        }
 
         // ── 4. Import row by row ──
         $imported = 0;
@@ -231,6 +250,30 @@ class ImportClubMembers extends Command
                 DB::rollBack();
                 $failed[] = "Line {$lineNo} ({$code} {$name}): " . $e->getMessage();
                 $this->error("FAIL  {$code} {$name}: " . $e->getMessage());
+            }
+        }
+
+        // Old: test mode always rolled back
+        // // ── Test mode: undo everything inserted above ──
+        // if ($testMode) {
+        //     DB::rollBack();
+        //     $this->warn('[TEST MODE] All inserted rows have been rolled back. Nothing was saved.');
+        // }
+
+        // ── Test mode: ask to commit (save permanently) or roll back ──
+        if ($testMode) {
+            $choice = $this->choice(
+                '[TEST MODE] Rows are inserted but not saved yet. What do you want to do?',
+                ['rollback', 'commit'],
+                0
+            );
+
+            if ($choice === 'commit') {
+                DB::commit();
+                $this->info('[TEST MODE] Committed. Rows are saved permanently.');
+            } else {
+                DB::rollBack();
+                $this->warn('[TEST MODE] Rolled back. Nothing was saved.');
             }
         }
 
