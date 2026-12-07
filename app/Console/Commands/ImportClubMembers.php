@@ -148,8 +148,22 @@ class ImportClubMembers extends Command
 
             $phone = $this->pickPhone($row['phone'] ?? '', $row['phone_original'] ?? '');
 
+            // DOB / DOA (both nullable)
+            $dob = $this->normalizeDate($row['dob'] ?? '');
+            $doa = $this->normalizeDate($row['doa'] ?? '');
+
+            // Exempted member with no DOA -> FY start date 25 years before current FY
+            $isExempted = strtolower(trim($row['exempted'] ?? '')) === 'exempted';
+            if ($isExempted && $doa === null) {
+                $currentFyStart = Carbon::parse(financialYearRange(now())[0]);
+                $doa = $currentFyStart->subYears(25)->toDateString();
+            }
+
             if ($this->option('dry-run')) {
-                $this->line("OK    {$code} | {$name} | phone: " . ($phone ?: '-') . ' | spouse: ' . (trim($row['spouse_name'] ?? '') ?: '-'));
+                // Old: dry-run line without DOB / DOA
+                // $this->line("OK    {$code} | {$name} | phone: " . ($phone ?: '-') . ' | spouse: ' . (trim($row['spouse_name'] ?? '') ?: '-'));
+                $this->line("OK    {$code} | {$name} | phone: " . ($phone ?: '-') . ' | spouse: ' . (trim($row['spouse_name'] ?? '') ?: '-')
+                    . ' | dob: ' . ($dob ?? '-') . ' | doa: ' . ($doa ?? '-') . ($isExempted ? ' | Exempted' : ''));
                 $imported++;
                 continue;
             }
@@ -171,13 +185,16 @@ class ImportClubMembers extends Command
                     'member_id'          => $member->id,
                     'membership_type_id' => $membershipType->id,
                     'details'            => [
-                        'blood_grp'        => null,
-                        'spouse_name'      => trim($row['spouse_name'] ?? '') ?: null,
-                        'spouse_email'     => null,
-                        'spouse_phone'     => null,
-                        'spouse_blood_grp' => null,
-                        'spouse_address'   => null,
-                        'spouse_image'     => null,
+                        'blood_grp'          => null,
+                        'spouse_name'        => trim($row['spouse_name'] ?? '') ?: null,
+                        'spouse_member_code' => trim($row['spouse_member_code'] ?? '') ?: null,
+                        'spouse_email'       => null,
+                        'spouse_phone'       => null,
+                        'spouse_blood_grp'   => null,
+                        'spouse_address'     => null,
+                        'spouse_image'       => null,
+                        'dob'                => $dob,
+                        'doa'                => $doa,
                     ],
                 ]);
 
@@ -297,6 +314,27 @@ class ImportClubMembers extends Command
      * Mobile from the "phone" column. If empty, fall back to the first landline
      * from "phone_original" (max 30 chars, the members.phone column size).
      */
+    private function normalizeDate(string $value): ?string
+    {
+        /*
+         * DOB / DOA from the Excel.
+         * - "dd/mm/yyyy"  -> "yyyy-mm-dd"
+         * - "yyyy" only   -> kept as "yyyy"
+         * - anything else -> kept exactly as written (e.g. typos in the source)
+         * - empty         -> null
+         */
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', $value, $m) && checkdate((int) $m[2], (int) $m[1], (int) $m[3])) {
+            return "{$m[3]}-{$m[2]}-{$m[1]}";
+        }
+
+        return $value;
+    }
+
     private function pickPhone(string $phone, string $original): string
     {
         $phone = trim($phone);
