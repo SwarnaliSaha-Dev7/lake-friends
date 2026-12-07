@@ -185,7 +185,9 @@ class ImportClubMembers extends Command
                     'member_id'          => $member->id,
                     'membership_type_id' => $membershipType->id,
                     'details'            => [
-                        'blood_grp'          => null,
+                        // Old: blood group was always null
+                        // 'blood_grp'          => null,
+                        'blood_grp'          => trim($row['blood_group'] ?? '') ?: null,
                         'spouse_name'        => trim($row['spouse_name'] ?? '') ?: null,
                         'spouse_member_code' => trim($row['spouse_member_code'] ?? '') ?: null,
                         'spouse_email'       => null,
