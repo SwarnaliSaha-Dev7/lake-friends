@@ -235,6 +235,25 @@ class ActionApprovalController extends Controller
                 //     ]);
                 // }
 
+                // Club member email (optional): re-check duplicate at approval time
+                $payloadEmail = trim((string) ($payload->email ?? ''));
+                if ($payloadEmail !== '') {
+                    $memberForCheck = Member::find($memberId);
+
+                    $emailExists = $memberForCheck && Member::where('email', $payloadEmail)
+                        ->where('membership_type_id', $memberForCheck->membership_type_id)
+                        ->where('club_id', $memberForCheck->club_id)
+                        ->where('id', '!=', $memberForCheck->id)
+                        ->exists();
+
+                    if ($emailExists) {
+                        return response()->json([
+                            'statusCode' => 409,
+                            'message' => 'Member already registered with this membership type'
+                        ]);
+                    }
+                }
+
                 DB::beginTransaction();
 
                 $member = Member::find($memberId);

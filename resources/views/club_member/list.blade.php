@@ -182,8 +182,11 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="" class="form-label w-100 mb-1 w-100"><small>Email</small></label>
+                                            {{-- Old: email was required in Add form --}}
+                                            {{-- <input type="email" class="form-control py-2 shadow-none" id="" name="email"
+                                                placeholder="Email" required> --}}
                                             <input type="email" class="form-control py-2 shadow-none" id="" name="email"
-                                                placeholder="Email" required>
+                                                placeholder="Email">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -197,7 +200,9 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="" class="form-label w-100 mb-1 w-100"><small>Blood Group</small></label>
-                                            <select id="" class="form-select py-2 shadow-none" name="blood_grp" required>
+                                            {{-- Old: blood group was required in Add form --}}
+                                            {{-- <select id="" class="form-select py-2 shadow-none" name="blood_grp" required> --}}
+                                            <select id="" class="form-select py-2 shadow-none" name="blood_grp">
                                                 <option value="">Blood Group</option>
                                                 <option value="A+">A+</option>
                                                 <option value="A-">A-</option>
@@ -477,8 +482,11 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="" class="form-label w-100 mb-1 w-100"><small>Email</small></label>
+                                            {{-- Old: email was required in Edit form --}}
+                                            {{-- <input type="email" class="form-control py-2 shadow-none" id="club_member_email" name="email"
+                                                placeholder="Email" required readonly> --}}
                                             <input type="email" class="form-control py-2 shadow-none" id="club_member_email" name="email"
-                                                placeholder="Email" required readonly>
+                                                placeholder="Email">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -492,7 +500,9 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="" class="form-label w-100 mb-1 w-100"><small>Blood Group</small></label>
-                                            <select id="club_member_blood_grp" class="form-select py-2 shadow-none" name="blood_grp" required>
+                                            {{-- Old: blood group was required in Edit form --}}
+                                            {{-- <select id="club_member_blood_grp" class="form-select py-2 shadow-none" name="blood_grp" required> --}}
+                                            <select id="club_member_blood_grp" class="form-select py-2 shadow-none" name="blood_grp">
                                                 <option value="">Blood Group</option>
                                                 <option value="A+">A+</option>
                                                 <option value="A-">A-</option>

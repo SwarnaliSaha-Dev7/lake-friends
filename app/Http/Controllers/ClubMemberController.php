@@ -128,12 +128,20 @@ class ClubMemberController extends Controller
 
             $membershipTypeId = $membershipType->id;
 
-            // Check if email already exists in same club
-            $exists = Member::where('email', $request->email)
-                ->where('membership_type_id', $membershipTypeId)
-                ->where('club_id', $clubId)
-                ->exists();
-            // ->first();
+            // Old: check ran even when email was empty (matched every member with no email)
+            // // Check if email already exists in same club
+            // $exists = Member::where('email', $request->email)
+            //     ->where('membership_type_id', $membershipTypeId)
+            //     ->where('club_id', $clubId)
+            //     ->exists();
+            // // ->first();
+
+            // Email is optional: check duplicate only when an email is given
+            $exists = $request->filled('email')
+                && Member::where('email', $request->email)
+                    ->where('membership_type_id', $membershipTypeId)
+                    ->where('club_id', $clubId)
+                    ->exists();
 
             if ($exists) {
                 return response()->json([
@@ -731,6 +739,22 @@ class ClubMemberController extends Controller
                     'statusCode' => 404,
                     'message' => 'Member Not Found'
                 ]);
+            }
+
+            // Email is optional: if given, it must not belong to another member of the same membership type
+            if ($request->filled('email')) {
+                $emailExists = Member::where('email', $request->email)
+                    ->where('membership_type_id', $member->membership_type_id)
+                    ->where('club_id', $clubId)
+                    ->where('id', '!=', $member->id)
+                    ->exists();
+
+                if ($emailExists) {
+                    return response()->json([
+                        'statusCode' => 409,
+                        'message' => 'Member already registered with this membership type'
+                    ]);
+                }
             }
 
             $spouseDetailsProvided = $this->spouseDetailsProvided($request);
