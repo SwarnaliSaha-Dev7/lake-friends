@@ -229,7 +229,9 @@ class ImportClubMembers extends Command
                     'net_amount'                     => $netAmount,
                     'payment_mode'                   => $this->option('payment-mode'),
                     'payment_status'                 => 'success',
-                    'bank_id'                        => null,
+                    // Old: no bank
+                    // 'bank_id'                        => null,
+                    'bank_id'                        => 2, // static: INDIAN BANK (banks.id = 2) for bulk import
                     'remarks'                        => 'Imported from old system (bulk import)',
                 ]);
 
