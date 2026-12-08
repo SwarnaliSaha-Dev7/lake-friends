@@ -197,6 +197,7 @@ class ImportClubMembers extends Command
                         'spouse_image'       => null,
                         'dob'                => $dob,
                         'doa'                => $doa,
+                        'exempted'           => $isExempted, // true / false
                     ],
                 ]);
 
@@ -237,30 +238,32 @@ class ImportClubMembers extends Command
                     'current_balance' => 0,
                 ]);
 
-                ActionApproval::create([
-                    'club_id'                 => $clubId,
-                    'module'                  => 'member_create',
-                    'action_type'             => 'create',
-                    'entity_model'            => 'Member',
-                    'membership_type_id'      => $membershipType->id,
-                    'entity_id'               => $member->id,
-                    'maker_user_id'           => $user->id,
-                    'checker_user_id'         => $user->id,
-                    'status'                  => 'approved',
-                    'approved_or_rejected_at' => now(),
-                    'request_payload'         => json_encode([
-                        'source'                  => 'bulk_import',
-                        'name'                    => $name,
-                        'phone'                   => $phone,
-                        'address'                 => $row['address'] ?? null,
-                        'spouse_name'             => $row['spouse_name'] ?? null,
-                        'spouse_member_code'      => $row['spouse_member_code'] ?? null,
-                        'membership_plan_type_id' => $plan->id,
-                        'taxable_amount'          => $fee,
-                        'gstPercentage'           => $gstPercentage,
-                        'payment_mode'            => $this->option('payment-mode'),
-                    ]),
-                ]);
+                //--Action approval start
+                    // ActionApproval::create([
+                    //     'club_id'                 => $clubId,
+                    //     'module'                  => 'member_create',
+                    //     'action_type'             => 'create',
+                    //     'entity_model'            => 'Member',
+                    //     'membership_type_id'      => $membershipType->id,
+                    //     'entity_id'               => $member->id,
+                    //     'maker_user_id'           => $user->id,
+                    //     'checker_user_id'         => $user->id,
+                    //     'status'                  => 'approved',
+                    //     'approved_or_rejected_at' => now(),
+                    //     'request_payload'         => json_encode([
+                    //         'source'                  => 'bulk_import',
+                    //         'name'                    => $name,
+                    //         'phone'                   => $phone,
+                    //         'address'                 => $row['address'] ?? null,
+                    //         'spouse_name'             => $row['spouse_name'] ?? null,
+                    //         'spouse_member_code'      => $row['spouse_member_code'] ?? null,
+                    //         'membership_plan_type_id' => $plan->id,
+                    //         'taxable_amount'          => $fee,
+                    //         'gstPercentage'           => $gstPercentage,
+                    //         'payment_mode'            => $this->option('payment-mode'),
+                    //     ]),
+                    // ]);
+                //--Action approval end
 
                 DB::commit();
                 $this->line("DONE  {$code} {$name} (member id {$member->id})");
