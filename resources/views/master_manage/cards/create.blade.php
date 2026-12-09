@@ -28,7 +28,9 @@
                         </option>
 
                         @foreach(\App\Models\Card::statuses() as $status)
-                            <option value="{{ $status }}" {{ old('status', 'pending') == $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
+                            {{-- Old: default status was 'pending' --}}
+                            {{-- <option value="{{ $status }}" {{ old('status', 'pending') == $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option> --}}
+                            <option value="{{ $status }}" {{ old('status', 'active') == $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
                         @endforeach
                     </select>
                     @error('status')
