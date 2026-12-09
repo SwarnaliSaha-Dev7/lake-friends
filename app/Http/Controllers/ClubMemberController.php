@@ -258,6 +258,9 @@ class ClubMemberController extends Controller
                     'spouse_blood_grp' => $request->spouse_blood_grp,
                     'spouse_address' => $request->spouse_address,
                     'spouse_image' => $spouse_image_path,
+                    'spouse_member_code' => null,
+                    'dob' => null,
+                    'doa' => $member->created_at->toDateString(), // DOA = member created date
                 ]
             ]);
 
@@ -924,8 +927,22 @@ class ClubMemberController extends Controller
                     ]);
 
 
+                    // Old: replaced the whole details array (lost spouse_member_code / dob / doa / exempted)
+                    // $memberDetail->update([
+                    //     'details' => [
+                    //         'blood_grp' => $request->blood_grp,
+                    //         'spouse_name' => $request->spouse_name,
+                    //         'spouse_email' => $request->spouse_email,
+                    //         'spouse_phone' => $request->spouse_phone,
+                    //         'spouse_blood_grp' => $request->spouse_blood_grp,
+                    //         'spouse_address' => $request->spouse_address,
+                    //         'spouse_image' => $spouse_image_path,
+                    //     ]
+                    // ]);
+
+                    // Keep existing keys (spouse_member_code, dob, doa, exempted...) and overwrite only the form fields
                     $memberDetail->update([
-                        'details' => [
+                        'details' => array_merge($memberDetail->details ?? [], [
                             'blood_grp' => $request->blood_grp,
                             'spouse_name' => $request->spouse_name,
                             'spouse_email' => $request->spouse_email,
@@ -933,7 +950,7 @@ class ClubMemberController extends Controller
                             'spouse_blood_grp' => $request->spouse_blood_grp,
                             'spouse_address' => $request->spouse_address,
                             'spouse_image' => $spouse_image_path,
-                        ]
+                        ])
                     ]);
 
 

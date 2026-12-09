@@ -291,9 +291,24 @@ class ActionApprovalController extends Controller
                     ]);
 
 
-                    $memberDetail->update([
-                        'details' => [
+                    // Old: replaced the whole details array (lost spouse_member_code / dob / doa / exempted)
+                    // $memberDetail->update([
+                    //     'details' => [
+                    //
+                    //         'blood_grp' => $payload->blood_grp,
+                    //         'spouse_name' => ucwords($payload->spouse_name),
+                    //         'spouse_email' => $payload->spouse_email,
+                    //         'spouse_phone' => $payload->spouse_phone,
+                    //         'spouse_blood_grp' => $payload->spouse_blood_grp,
+                    //         'spouse_address' => $payload->spouse_address,
+                    //         'spouse_image' => $payload->spouse_image,
+                    //
+                    //     ]
+                    // ]);
 
+                    // Keep existing keys (spouse_member_code, dob, doa, exempted...) and overwrite only the form fields
+                    $memberDetail->update([
+                        'details' => array_merge($memberDetail->details ?? [], [
                             'blood_grp' => $payload->blood_grp,
                             'spouse_name' => ucwords($payload->spouse_name),
                             'spouse_email' => $payload->spouse_email,
@@ -301,8 +316,7 @@ class ActionApprovalController extends Controller
                             'spouse_blood_grp' => $payload->spouse_blood_grp,
                             'spouse_address' => $payload->spouse_address,
                             'spouse_image' => $payload->spouse_image,
-
-                        ]
+                        ])
                     ]);
                 }
 
