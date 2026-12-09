@@ -77,7 +77,8 @@ class SwimmingMemberController extends Controller
                 ->whereHas('memberDetails', function ($query) use ($membershipTypeId) {
                     $query->where('membership_type_id', $membershipTypeId);
                 })
-                ->orderBy('created_at', 'DESC')
+                // ->orderBy('created_at', 'DESC')
+                ->orderBy('id', 'DESC') // same created_at (bulk import) -> newest id first
                 ->get();
 
             // dd($members);

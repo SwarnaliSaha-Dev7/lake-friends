@@ -97,7 +97,8 @@ class DashboardController extends Controller
                 ->whereHas('memberDetails', function ($query) use ($clubMembershipTypeId) {
                     $query->where('membership_type_id', $clubMembershipTypeId);
                 })
-                ->orderBy('created_at', 'DESC')
+                // ->orderBy('created_at', 'DESC')
+                ->orderBy('id', 'DESC') // same created_at (bulk import) -> newest id first
                 ->take(3)
                 ->get();
 
@@ -116,7 +117,8 @@ class DashboardController extends Controller
                 ->whereHas('memberDetails', function ($query) use ($swimMembershipTypeId) {
                     $query->where('membership_type_id', $swimMembershipTypeId);
                 })
-                ->orderBy('created_at', 'DESC')
+                // ->orderBy('created_at', 'DESC')
+                ->orderBy('id', 'DESC') // same created_at (bulk import) -> newest id first
                 ->take(3)
                 ->get();
 
