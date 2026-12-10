@@ -1231,9 +1231,24 @@
         });
 
         //phone no validation
+        // Old: only digits allowed, max 10 (mobile only)
+        // $('.phone-input').on('input', function () {
+        //     this.value = this.value.replace(/\D/g, '').slice(0, 10);
+        // });
+
+        // Mobile or landline: digits, space, ( ) + - / allowed, max 30 chars (members.phone size)
         $('.phone-input').on('input', function () {
-            this.value = this.value.replace(/\D/g, '').slice(0, 10);
+            this.value = this.value.replace(/[^0-9+()\-\s\/]/g, '').slice(0, 30);
         });
+
+        // Valid = only allowed characters, max 30 chars, at least 6 digits
+        // e.g. 9831012345, (033) 2455-3709, 033-24553709, 9831012345 / 2460-6101
+        function isValidPhone(phone) {
+            if (!/^[0-9+()\-\s\/]{1,30}$/.test(phone)) {
+                return false;
+            }
+            return phone.replace(/\D/g, '').length >= 6;
+        }
 
         $(document).on('change', '.profile-image', function () {
             let file = this.files && this.files[0];
@@ -1402,8 +1417,11 @@
                 let phone = $(this).val();
                 let errorDiv = $(this).next('.error-div');
 
-                if (phone !== '' && !/^\d{10}$/.test(phone)) {
-                    errorDiv.text('Phone number must be 10 digits.');
+                // Old: mobile only (10 digits)
+                // if (phone !== '' && !/^\d{10}$/.test(phone)) {
+                //     errorDiv.text('Phone number must be 10 digits.');
+                if (phone !== '' && !isValidPhone(phone)) {
+                    errorDiv.text('Enter a valid mobile or landline number.');
                     $(this).addClass('is-invalid');
                     isValid = false;
 
@@ -1919,9 +1937,13 @@
                 let phone = $(this).val();
                 let errorDiv = $(this).next('.error-div');
 
-                if(phone !== '' && !/^\d{10}$/.test(phone)){
+                // Old: mobile only (10 digits)
+                // if(phone !== '' && !/^\d{10}$/.test(phone)){
+                //
+                //     errorDiv.text('Phone number must be 10 digits.');
+                if(phone !== '' && !isValidPhone(phone)){
 
-                    errorDiv.text('Phone number must be 10 digits.');
+                    errorDiv.text('Enter a valid mobile or landline number.');
                     $(this).addClass('is-invalid');
                     isValid = false;
 
