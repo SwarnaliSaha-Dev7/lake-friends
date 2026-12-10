@@ -192,8 +192,11 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="" class="form-label w-100 mb-1 w-100"><small>Phone</small></label>
+                                            {{-- Old: phone was required in Add form --}}
+                                            {{-- <input type="tel" class="form-control py-2 shadow-none phone-input" id="phone" name="phone"
+                                                placeholder="Phone" required> --}}
                                             <input type="tel" class="form-control py-2 shadow-none phone-input" id="phone" name="phone"
-                                                placeholder="Phone" required>
+                                                placeholder="Phone">
                                             <span class="error-div text-danger"></span>
                                         </div>
                                     </div>
@@ -218,8 +221,11 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="address" class="form-label w-100 mb-1 w-100"><small>Address</small></label>
+                                            {{-- Old: address was required in Add form --}}
+                                            {{-- <textarea class="form-control py-2 shadow-none" id="address" name="address" rows="3"
+                                                placeholder="Address" required></textarea> --}}
                                             <textarea class="form-control py-2 shadow-none" id="address" name="address" rows="3"
-                                                placeholder="Address" required></textarea>
+                                                placeholder="Address"></textarea>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -492,8 +498,11 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="" class="form-label w-100 mb-1 w-100"><small>Phone</small></label>
+                                            {{-- Old: phone was required in Edit form --}}
+                                            {{-- <input type="tel" class="form-control py-2 shadow-none phone-input" id="club_member_phone" name="phone"
+                                                placeholder="Phone" required> --}}
                                             <input type="tel" class="form-control py-2 shadow-none phone-input" id="club_member_phone" name="phone"
-                                                placeholder="Phone" required>
+                                                placeholder="Phone">
                                             <span class="error-div text-danger"></span>
                                         </div>
                                     </div>
@@ -518,8 +527,11 @@
                                     <div class="col-md-6">
                                         <div class="form-part mb-3">
                                             <label for="address" class="form-label w-100 mb-1 w-100"><small>Address</small></label>
+                                            {{-- Old: address was required in Edit form --}}
+                                            {{-- <textarea class="form-control py-2 shadow-none" id="club_member_address" name="address" rows="3"
+                                                placeholder="Address" required></textarea> --}}
                                             <textarea class="form-control py-2 shadow-none" id="club_member_address" name="address" rows="3"
-                                                placeholder="Address" required></textarea>
+                                                placeholder="Address"></textarea>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -1257,7 +1269,10 @@
 
         function syncSpouseIdentityRequired($form, cardSelector) {
             let spouseCardSelected = !!$form.find(cardSelector).val();
-            $form.find('[name="spouse_name"], [name="spouse_email"], [name="spouse_phone"]').prop('required', spouseCardSelected);
+            // Old: spouse name, email and phone were required when spouse card selected
+            // $form.find('[name="spouse_name"], [name="spouse_email"], [name="spouse_phone"]').prop('required', spouseCardSelected);
+            $form.find('[name="spouse_email"], [name="spouse_phone"]').prop('required', false);
+            $form.find('[name="spouse_name"]').prop('required', spouseCardSelected);
         }
 
         function validateSpouseIdentityWhenCardSelected($form, cardSelector) {
@@ -1266,10 +1281,14 @@
             }
 
             let isValid = true;
+            // Old: spouse name, email and phone were required when spouse card selected
+            // let fields = [
+            //     { name: 'spouse_name', label: 'spouse name' },
+            //     { name: 'spouse_email', label: 'spouse email' },
+            //     { name: 'spouse_phone', label: 'spouse phone' },
+            // ];
             let fields = [
                 { name: 'spouse_name', label: 'spouse name' },
-                { name: 'spouse_email', label: 'spouse email' },
-                { name: 'spouse_phone', label: 'spouse phone' },
             ];
 
             fields.forEach(function (field) {
@@ -1283,7 +1302,8 @@
             });
 
             if (!isValid) {
-                toastr.error('Spouse name, email and phone are required when spouse card is selected.');
+                // Old: toastr.error('Spouse name, email and phone are required when spouse card is selected.');
+                toastr.error('Spouse name is required when spouse card is selected.');
             }
 
             return isValid;
@@ -1839,7 +1859,9 @@
 
                     $('#spouse_name').val(details.spouse_name);
                     $('#spouse_email').val(details.spouse_email);
-                    $('#spouse_email').prop('readonly', !!details.spouse_email);
+                    // Old: spouse email was locked once saved
+                    // $('#spouse_email').prop('readonly', !!details.spouse_email);
+                    $('#spouse_email').prop('readonly', false);
                     $('#edit_spouse_phone').val(details.spouse_phone);
                     $('#spouse_blood_grp').val(details.spouse_blood_grp);
                     $('#spouse_address').val(details.spouse_address);

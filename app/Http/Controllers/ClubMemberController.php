@@ -847,14 +847,15 @@ class ClubMemberController extends Controller
                 $spouse_image_path = $memberDetail->details['spouse_image'] ?? '';
             }
 
-            $existingSpouseEmail = $memberDetail->details['spouse_email'] ?? null;
-            if ($existingSpouseEmail && $request->spouse_email !== $existingSpouseEmail) {
-                DB::rollBack();
-                return response()->json([
-                    'statusCode' => 422,
-                    'message' => 'Spouse email cannot be changed once submitted'
-                ]);
-            }
+            // Old: spouse email could not be changed once saved (now editable)
+            // $existingSpouseEmail = $memberDetail->details['spouse_email'] ?? null;
+            // if ($existingSpouseEmail && $request->spouse_email !== $existingSpouseEmail) {
+            //     DB::rollBack();
+            //     return response()->json([
+            //         'statusCode' => 422,
+            //         'message' => 'Spouse email cannot be changed once submitted'
+            //     ]);
+            // }
 
             $data = $request->except(
                 'image',
@@ -1620,8 +1621,12 @@ class ClubMemberController extends Controller
 
     private function validateSpouseIdentityDetails(Request $request): ?string
     {
-        if (!$request->filled('spouse_name') || !$request->filled('spouse_email') || !$request->filled('spouse_phone')) {
-            return 'Spouse name, email and phone are required when spouse card is selected';
+        // Old: spouse name, email and phone were required when spouse card selected
+        // if (!$request->filled('spouse_name') || !$request->filled('spouse_email') || !$request->filled('spouse_phone')) {
+        //     return 'Spouse name, email and phone are required when spouse card is selected';
+        // }
+        if (!$request->filled('spouse_name')) {
+            return 'Spouse name is required when spouse card is selected';
         }
 
         return null;
